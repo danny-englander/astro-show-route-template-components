@@ -104,9 +104,17 @@ showRouteTemplateComponents({ routes: false });     // component comments only
 
 1. Bump `version` in `package.json` and commit it as `Release vX.Y.Z`.
 2. Tag it `vX.Y.Z` and push the commit and the tag.
-3. Publish a GitHub release for the tag. The Publish workflow runs the tests, checks the tag matches `package.json`, and publishes to npm with provenance through npm trusted publishing: no npm token is needed.
+3. Publish a GitHub release for the tag. The Publish workflow runs the tests, checks the tag matches `package.json`, and stages the version on npm with provenance through npm trusted publishing: no npm token is needed.
+4. Approve the staged version with 2FA to make it public:
 
-To publish a release that already exists, or retry a failed run, run the Publish workflow by hand from the Actions tab on the release's tag.
+   ```bash
+   npm stage list astro-show-route-template-components
+   npm stage approve <stage-id>
+   ```
+
+   or use Approve on the package's page on npmjs.com.
+
+To stage a release that already exists, or retry a failed run, run the Publish workflow by hand from the Actions tab on the release's tag.
 
 ## License
 
