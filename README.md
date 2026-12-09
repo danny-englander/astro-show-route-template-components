@@ -1,6 +1,7 @@
 # Astro Show Route, Template, and Components
 
 [![CI](https://github.com/danny-englander/astro-show-route-template-components/actions/workflows/ci.yml/badge.svg)](https://github.com/danny-englander/astro-show-route-template-components/actions/workflows/ci.yml)
+[![Publish](https://github.com/danny-englander/astro-show-route-template-components/actions/workflows/publish.yml/badge.svg)](https://github.com/danny-englander/astro-show-route-template-components/actions/workflows/publish.yml)
 
 I was inspired to create this project as I have a Drupal background and I really like Twig template debug output. This project pays homage to that and I find this really useful.
 
@@ -98,6 +99,14 @@ showRouteTemplateComponents({ routes: false });     // component comments only
   }
 }
 ```
+
+## Releasing
+
+1. Bump `version` in `package.json` and commit it as `Release vX.Y.Z`.
+2. Tag it `vX.Y.Z` and push the commit and the tag.
+3. Publish a GitHub release for the tag. The Publish workflow runs the tests, checks the tag matches `package.json`, and publishes to npm with provenance through npm trusted publishing: no npm token is needed.
+
+To publish a release that already exists, or retry a failed run, run the Publish workflow by hand from the Actions tab on the release's tag.
 
 ## License
 
