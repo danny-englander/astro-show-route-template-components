@@ -1,14 +1,20 @@
-# Publishes the package to npm when a GitHub release is published.
+# Stages the package on npm when a GitHub release is published.
 #
 # Uses npm trusted publishing: npm accepts this workflow's GitHub OIDC token in
 # place of an npm token, so the repository holds no npm secret, and each version
 # gets a provenance statement linking it to the commit and run that built it.
-# Set up once on npmjs.com: the package's Settings > Trusted Publisher >
-# GitHub Actions, with owner danny-englander, repository
-# astro-show-route-template-components and workflow publish.yml.
+# Set up on npmjs.com: the package's Settings > Trusted Publisher > GitHub
+# Actions, with owner danny-englander, repository
+# astro-show-route-template-components, workflow publish.yml, and only the
+# "npm stage publish" permission, as npm recommends.
 #
-# To publish a release that already exists (or retry a failed run), run this
+# Staging uploads the version without making it public. A maintainer then
+# publishes it with 2FA: `npm stage list`, then `npm stage approve <stage-id>`,
+# or Approve on the package's page on npmjs.com.
+#
+# To stage a release that already exists (or retry a failed run), run this
 # workflow by hand from the Actions tab and pick its tag, e.g. v0.3.5, as the ref.
+# A version that is already staged can't be staged again: approve or reject it.
 
 name: Publish
 
@@ -37,7 +43,7 @@ jobs:
 
       - uses: actions/checkout@v4
 
-      # Trusted publishing needs npm 11.5.1 or later, which Node 24 ships.
+      # Trusted publishing and `npm stage` need a recent npm, which Node 24 ships.
       - uses: actions/setup-node@v4
         with:
           node-version: "24"
@@ -63,6 +69,12 @@ jobs:
             echo "skip=true" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Publish
+      - name: Stage for publishing
         if: steps.published.outputs.skip != 'true'
-        run: npm publish
+        run: npm stage publish .
+
+      - name: Say what's next
+        if: steps.published.outputs.skip != 'true'
+        run: |
+          version="$(node -p 'require("./package.json").version')"
+          echo "::notice::v${version} is staged on npm, not yet public. Approve it with 2FA: npm stage list, then npm stage approve <stage-id>, or Approve on npmjs.com."
