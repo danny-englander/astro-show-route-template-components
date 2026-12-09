@@ -4,8 +4,12 @@
   "description": "Dev-only Astro integration that injects HTML comments showing which route and template own each page and which .astro component produced each node.",
   "type": "module",
   "main": "./src/index.js",
+  "types": "./src/index.d.ts",
   "exports": {
-    ".": "./src/index.js"
+    ".": {
+      "types": "./src/index.d.ts",
+      "default": "./src/index.js"
+    }
   },
   "files": [
     "src",
@@ -29,6 +33,6 @@
   "author": "danny-englander",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/danny-englander/astro-show-route-templates.git"
+    "url": "git+https://github.com/danny-englander/astro-show-route-template-components.git"
   }
 }
