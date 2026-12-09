@@ -2,7 +2,9 @@
  * Dev-only client script: capture Astro source attributes and insert HTML comments.
  *
  * Injected by astro-show-route-template-components during `astro dev` only.
- * Config is set on window.__ASTRO_SHOW_ROUTE_TEMPLATE_COMPONENTS__ by the integration.
+ * Config is set on window.__ASTRO_SHOW_ROUTE_TEMPLATE_COMPONENTS__ by the integration,
+ * which also wraps this script in a scope that defines toRelativePath and
+ * relativeToRoot from ../paths.js, so the browser runs the tested code.
  */
 (function preserveAstroSource() {
   const config = Object.assign(
@@ -10,6 +12,7 @@
       pathMarkers: ["/src/", "/node_modules/"],
       prefix: "astro-source",
       includeLoc: true,
+      root: "",
     },
     window.__ASTRO_SHOW_ROUTE_TEMPLATE_COMPONENTS__ || {},
   );
@@ -22,15 +25,6 @@
     const prefix = config.prefix;
     if (config.includeLoc && loc) return `${prefix}: ${file} ${loc}`;
     return `${prefix}: ${file}`;
-  }
-
-  /** @param {string} file */
-  function toRelativePath(file) {
-    for (const marker of config.pathMarkers) {
-      const index = file.indexOf(marker);
-      if (index >= 0) return file.slice(index + 1);
-    }
-    return file;
   }
 
   /** @param {Element} element @param {string} file @param {string} loc */
@@ -51,7 +45,7 @@
     if (!file) return;
 
     const annotation = {
-      file: toRelativePath(file),
+      file: toRelativePath(file, config.pathMarkers, config.root),
       loc: element.getAttribute("data-astro-source-loc") ?? "",
     };
     cache.set(element, annotation);

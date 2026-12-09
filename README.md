@@ -54,6 +54,8 @@ export default defineConfig({
 
 Both route and component comments are enabled by default. No layout changes required.
 
+The package ships its own type declarations, so a config with `// @ts-check` passes `astro check`.
+
 ## Options
 
 ```js
@@ -78,7 +80,7 @@ showRouteTemplateComponents({
 | `componentPrefix` | `"astro-source"` | Prefix in component comments |
 | `srcDir` | `"src"` | Root folder for repo-relative route paths |
 | `includeLoc` | `true` | Append `line:col` to component comments |
-| `pathMarkers` | `["/src/", "/node_modules/"]` | Markers used to shorten component file paths |
+| `pathMarkers` | `["/src/", "/node_modules/"]` | Markers used to shorten component file paths. A path that matches none is shown relative to the project root, so a package linked from a workspace or with `npm link` reads `../packages/ui/Button.astro` rather than its full path on disk |
 
 Disable one layer if you only need the other:
 
