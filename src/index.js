@@ -19,7 +19,7 @@
 
 import fs from "node:fs";
 import { fileURLToPath } from "node:url";
-import { toRepoPath } from "./paths.js";
+import { relativeToRoot, toRelativePath, toRepoPath } from "./paths.js";
 
 const VIRTUAL_ID = "virtual:astro-show-route-template-components";
 const RESOLVED_VIRTUAL_ID = "\0" + VIRTUAL_ID;
@@ -78,6 +78,7 @@ export default function showRouteTemplateComponents(userOptions = {}) {
     hooks: {
       "astro:config:setup": ({
         command,
+        config: astroConfig,
         addMiddleware,
         injectScript,
         updateConfig,
@@ -113,11 +114,13 @@ export default function showRouteTemplateComponents(userOptions = {}) {
             pathMarkers: options.pathMarkers,
             prefix: options.componentPrefix,
             includeLoc: options.includeLoc,
+            root: fileURLToPath(astroConfig.root),
           });
 
           injectScript(
             "head-inline",
-            `window.__ASTRO_SHOW_ROUTE_TEMPLATE_COMPONENTS__=${config};${clientScript}`,
+            `window.__ASTRO_SHOW_ROUTE_TEMPLATE_COMPONENTS__=${config};` +
+              `(function(){${toRelativePath}\n${relativeToRoot}\n${clientScript}})();`,
           );
 
           logger.info("Injecting component source comments (dev only).");

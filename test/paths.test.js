@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { toRelativePath, toRepoPath } from "../src/paths.js";
+import { relativeToRoot, toRelativePath, toRepoPath } from "../src/paths.js";
 
 describe("toRepoPath", () => {
   it("returns a path from srcDir onward using the last /srcDir/ marker", () => {
@@ -65,5 +65,69 @@ describe("toRelativePath", () => {
       toRelativePath("Footer.astro", ["/src/", "/node_modules/"]),
       "Footer.astro",
     );
+  });
+
+  it("falls back to a path relative to the root when no marker matches", () => {
+    assert.equal(
+      toRelativePath(
+        "/Users/me/projects/kit/astro/Hero.astro",
+        ["/src/", "/node_modules/"],
+        "/Users/me/projects/site",
+      ),
+      "../kit/astro/Hero.astro",
+    );
+  });
+
+  it("prefers a marker over the root", () => {
+    assert.equal(
+      toRelativePath(
+        "/Users/me/projects/site/src/components/Footer.astro",
+        ["/src/", "/node_modules/"],
+        "/Users/me/projects/site",
+      ),
+      "src/components/Footer.astro",
+    );
+  });
+});
+
+describe("relativeToRoot", () => {
+  it("returns a path inside the root without ../", () => {
+    assert.equal(
+      relativeToRoot("/app/site/lib/Card.astro", "/app/site/"),
+      "lib/Card.astro",
+    );
+  });
+
+  it("climbs out of the root for a sibling folder", () => {
+    assert.equal(
+      relativeToRoot("/repo/packages/ui/Button.astro", "/repo/apps/web"),
+      "../../packages/ui/Button.astro",
+    );
+  });
+
+  it("leaves a path that shares only the filesystem root", () => {
+    assert.equal(
+      relativeToRoot("/opt/lib/Card.astro", "/Users/me/site"),
+      "/opt/lib/Card.astro",
+    );
+  });
+
+  it("handles Windows paths and drive letter case", () => {
+    assert.equal(
+      relativeToRoot("C:/repo/kit/Hero.astro", "c:\\repo\\site"),
+      "../kit/Hero.astro",
+    );
+  });
+
+  it("leaves the path when the drives differ", () => {
+    assert.equal(
+      relativeToRoot("D:/kit/Hero.astro", "C:\\repo\\site"),
+      "D:/kit/Hero.astro",
+    );
+  });
+
+  it("leaves relative paths and an empty root alone", () => {
+    assert.equal(relativeToRoot("Footer.astro", "/app"), "Footer.astro");
+    assert.equal(relativeToRoot("/app/Footer.astro", ""), "/app/Footer.astro");
   });
 });
